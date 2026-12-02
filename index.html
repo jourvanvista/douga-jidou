@@ -99,7 +99,7 @@ input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea{f
 <div class="g" data-t="o"><h4>動画設定</h4>
 <div class="row"><label>サイズ</label><select id="ar" onchange="size()"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option></select></div>
 <div class="row"><label>画質</label><select id="rs" onchange="size()"><option value="1080">1080p</option><option value="720">720p</option></select></div>
-<div class="row"><label>長さ(秒)</label><select id="du" onchange="$('#dur').style.display=this.value=='x'?'':'none'"><option>15</option><option>30</option><option>45</option><option selected>60</option><option>90</option><option value="x">自由</option></select><input id="dur" type="number" min="5" max="300" value="60" style="display:none;width:60px"></div>
+<div class="row"><label>長さ(秒)</label><select id="du" onchange="$('#dur').style.display=this.value=='x'?'':'none';refit()"><option>15</option><option>30</option><option>45</option><option selected>60</option><option>90</option><option value="x">自由</option></select><input id="dur" onchange="refit()" type="number" min="5" max="300" value="60" style="display:none;width:60px"></div>
 <h4>ブランド</h4>
 <div class="row"><label>ブランド名</label><input id="bn" type="text" value="JourVanVista" oninput="render(t)"></div>
 <div class="row"><label>メインカラー</label><input id="bc" type="color" value="#c9a96a" oninput="render(t)"></div>
@@ -204,7 +204,7 @@ function delAsset(i){const id=assets[i].id;dbDel('f','a'+id);assets.splice(i,1);
 /* ---------- templates / compose ---------- */
 const LBL={LUXURY:['高級感','重厚で洗練された演出'],MINIMAL:['シンプル','余白を生かした静かな演出'],CINEMATIC:['映画風','映画の予告編のような、暗い光と影の演出'],OUTDOOR:['アウトドア','キャンプ・アウトドア用品向け'],TECHNOLOGY:['先進的','革新的な商品向け'],'JAPANESE MODERN':['和モダン','落ち着いた和の演出'],LIFESTYLE:['暮らし','日常を豊かにする商品向け'],DYNAMIC:['ダイナミック','テンポが速くインパクトのある演出'],VLOG:['Vlog風','日常動画のような軽快な演出'],VOCALOID:['ボカロPV風','白黒でリズミカル。文字の大きさ・位置・動きが次々変わる演出']};
 $('#tl').innerHTML=Object.keys(T).map(k=>`<button data-k="${k}" title="${LBL[k][1]}" onclick="pick('${k}')">${LBL[k][0]}</button>`).join('');
-function pick(k){tpl=k;document.querySelectorAll('#tl button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));if(!S.length)return;const tp=T[k];S.forEach((x,i)=>{if(x.lock)return;x.fx=tp.fx[i%tp.fx.length];x.tr=trOf(tp,i);x.ef=tp.ef[i%tp.ef.length]});restyleTX();relayout();applyG();rStrip();rTL();rTx();play(0,4)}
+function pick(k){tpl=k;document.querySelectorAll('#tl button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));if(!S.length)return;const tp=T[k];S.forEach((x,i)=>{if(x.lock)return;x.fx=tp.fx[i%tp.fx.length];x.tr=trOf(tp,i);x.ef=tp.ef[i%tp.ef.length]});restyleTX();relayout();fitScripted();applyG();rStrip();rTL();rTx();play(0,4)}
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const short=(s,n=16)=>{s=(s||'').replace(/\s+/g,' ').split(/[。、，,！!？?]/)[0].trim();return s.length>n?s.slice(0,n)+'…':s};
 function mk(a,txt,i,d){const tp=T[tpl];return{k:skc++,a:a?a.id:null,d,txt,fx:tp.fx[i%tp.fx.length],tr:trOf(tp,i),vt:tp.vt||'h',en:'',nr:'',an:tp.an,al:tp.al||'c',ln:!!tp.ln,ef:tp.ef[i%tp.ef.length],es:1,pos:tp.pos,sz:1,col:tp.col,band:tp.band,zm:1,br:1,co:1,sa:1,vs:0,sp:1,fit:false,lock:false}}
@@ -216,7 +216,7 @@ else{const n=mode=='order'?U.length:Math.max(2,Math.round(tot/tp.pace)),pool=mod
 txt=Array(n).fill('')}
 const old=S.slice(),out=[];let locked=0,free=0;seq.forEach((a,i)=>{const o=old[i];if(o&&o.lock){locked+=o.d;out.push(o)}else{free++;out.push(null)}});
 const d=Math.max(1.5,(tot-locked)/Math.max(1,free));const dd=i=>sc.length?Math.round(Math.max(tp.pace*.6,needFor(sc[i]))*10)/10:d;const dur=(a,d0)=>{const v=vlen(a);return v?(sc.length?Math.max(v,d0):v):d0};S=out.map((o,i)=>o||mk(seq[i],txt[i],i,dur(seq[i],dd(i))));
-const cl=tp.cl||['INTRODUCING','DETAIL','DESIGN','SCENE','STORY'];S.forEach((x,i)=>{if(out[i])return;const g=$('#gef').value,c=$('#gcm').value;if(g!='auto')x.ef=g;if(c!='auto')x.fx=c;x.en=''});syncTX();sel=-1;rStrip();rPanel();rTx();t=0;render(0);if(keep)play(0,4)}
+const cl=tp.cl||['INTRODUCING','DETAIL','DESIGN','SCENE','STORY'];S.forEach((x,i)=>{if(out[i])return;const g=$('#gef').value,c=$('#gcm').value;if(g!='auto')x.ef=g;if(c!='auto')x.fx=c;x.en=''});syncTX();fitScripted();placeTX();sel=-1;rStrip();rPanel();rTx();t=0;render(0);if(keep)play(0,4)}
 function fitScene(sc){const a=assets.find(x=>x.id==sc.a),v=vlen(a);if(!v)return;const x=TX.find(y=>y.auto&&y.sk==sc.k),nd=x?Math.max(T[tpl].pace*.6,needFor(x.txt)):0;sc.d=Math.round(Math.max(v,nd)*10)/10;sc.vs=0}
 function placeTX(){const st=starts();S.forEach((sc,i)=>TX.forEach(x=>{if(x.sk!=sc.k)return;if(x.auto){x.st=st[i];x.d=sc.d;x.off=0}else{if(x.off==null)x.off=x.st-st[i];x.st=Math.max(0,st[i]+x.off)}}))}
 function detach(x){x.auto=false;const i=S.findIndex(q=>q.k==x.sk);if(i>=0)x.off=x.st-starts()[i]}
@@ -242,10 +242,14 @@ const rgba=(h,a)=>{const n=parseInt((h||'#000000').slice(1),16);return`rgba(${n>
 const tstyle=tp=>{const m=tp.tm||{};return{an:tp.an,vt:tp.vt||'h',al:tp.al||'c',ln:!!tp.ln,pos:tp.pos,col:tp.col,px:null,rot:0,bgOn:!!tp.band,bg:'#000000',dp:tp.dp||'soft',dpc:tp.dpc||'',s0:m.s0??.4,ti:m.ti??.9,ou:m.ou??.4}};
 function mkTx(txt,st,d){return{id:txId++,txt,en:'',nr:'',st,d,sz:1,auto:false,...tstyle(T[tpl])}}
 const needFor=q=>{const m=T[tpl].tm||{},L=[...String(q||'').replace(/\n/g,'')].length;return(m.s0??.4)+(m.ti??.9)+Math.min(4,1+L*.1)+(m.ou??.4)};
+function fitScripted(){const tot=durSel(),sc=S.filter(x=>!x.lock&&TX.some(y=>y.auto&&y.sk==x.k));if(!sc.length)return;const sum=sc.reduce((a,x)=>a+x.d,0),locked=S.reduce((a,x)=>a+x.d,0)-sum,f=(tot-locked)/sum;if(!(f<1)||tot<=locked)return;const g=Math.max(f,.4);sc.forEach(x=>{x.d=Math.max(.8,Math.round(x.d*f*10)/10);TX.filter(y=>y.auto&&y.sk==x.k).forEach(y=>{y.s0*=g;y.ti*=g;y.ou*=g})})}
+function refit(){if(!S.length)return;TX.forEach(x=>{if(x.auto&&x.t0){x.s0=x.t0[0];x.ti=x.t0[1];x.ou=x.t0[2]}});const scripted=S.some(x=>TX.some(y=>y.auto&&y.sk==x.k));
+if(scripted){relayout();fitScripted()}else{const tot=durSel(),fr=S.filter(x=>!x.lock),sum=fr.reduce((a,x)=>a+x.d,0),locked=S.reduce((a,x)=>a+x.d,0)-sum;if(sum>0&&tot>locked){const f=(tot-locked)/sum;fr.forEach(x=>{x.d=Math.max(.8,Math.round(x.d*f*10)/10)})}}
+placeTX();rStrip();rPanel();rTx();t=Math.min(t,total());render(t);toast('動画の長さを '+Math.round(total())+' 秒に合わせました')}
 function relayout(){S.forEach(sc=>{if(sc.lock)return;const x=TX.find(y=>y.auto&&y.sk==sc.k);if(x){const nd=Math.max(T[tpl].pace*.6,needFor(x.txt)),v=vlen(assets.find(a=>a.id==sc.a));sc.d=Math.round((v?Math.max(v,nd):nd)*10)/10}});const st=starts();S.forEach((sc,i)=>{const x=TX.find(y=>y.auto&&y.sk==sc.k);if(x){x.st=st[i];x.d=sc.d}})}
 function restyleTX(){const tp=T[tpl],q=tstyle(tp);TX.forEach((x,i)=>{Object.assign(x,q);if(tp.kin)Object.assign(x,KIN[i%KIN.length],{kin:true});else if(x.kin){x.sz=1;x.kin=false}})}
 function syncTX(){const keep=new Set(S.filter(c=>c.lock).map(c=>c.k));TX=TX.filter(x=>x.sk==null||keep.has(x.sk));let ki=0;const st=starts();
-S.forEach((sc,i)=>{if(sc.lock){const it=TX.find(x=>x.auto&&x.sk==sc.k);if(it){it.st=st[i];it.d=sc.d}return}if(!(sc.txt||'').trim())return;const x=mkTx(sc.txt,st[i],sc.d);Object.assign(x,{auto:true,sk:sc.k});if(T[tpl].kin)Object.assign(x,KIN[ki++%KIN.length],{kin:true});TX.push(x);sc.txt='';sc.en='';sc.nr=''});selTx=-1}
+S.forEach((sc,i)=>{if(sc.lock){const it=TX.find(x=>x.auto&&x.sk==sc.k);if(it){it.st=st[i];it.d=sc.d}return}if(!(sc.txt||'').trim())return;const x=mkTx(sc.txt,st[i],sc.d);Object.assign(x,{auto:true,sk:sc.k});if(T[tpl].kin)Object.assign(x,KIN[ki++%KIN.length],{kin:true});x.t0=[x.s0,x.ti,x.ou];TX.push(x);sc.txt='';sc.en='';sc.nr=''});selTx=-1}
 function rTx(){const x=TX[selTx],e=$('#pn3');if(!x){e.innerHTML='<small>タイムラインの茶色い帯（字幕）をタップして選ぶか、「＋文字」で追加します。出方や位置はテンプレート（見た目）で決まります。</small>';showEd();return}
 e.innerHTML=fh(FDT,x);showEd();
 fbind(e,x,k=>{rTL();render(t)})}
@@ -273,10 +277,11 @@ if(k=='t'){selTx=i;sel=-1}else{sel=i;selTx=-1}if(k=='s'&&!h)g.lp=setTimeout(()=>
 box.addEventListener('pointermove',e=>{if(pinching){g=null;return}if(!g||e.pointerId!=g.id||g.seek)return;const dx=e.clientX-g.x0;if(g.re){const r=$('#tli').getBoundingClientRect(),tt=(e.clientX-r.left)/tlpps,sts=starts();let j=0;sts.forEach((a,n)=>{if(tt>=a)j=n});g.to=j;box.querySelectorAll('.tb.v').forEach((n,n2)=>n.classList.toggle('over',n2==j&&j!=g.i));return}if(Math.abs(dx)>6)clearTimeout(g.lp);if(Math.abs(dx)>4)g.m=1;if(!g.m)return;const dt=Math.round(dx/tlpps*10)/10,tot=total(),o=g.o;
 if(g.k=='t'){if(!g.h)o.st=clamp(g.st0+dt,0,Math.max(0,tot-.3));else if(g.h=='r')o.d=Math.max(.3,Math.min(g.d0+dt,tot-o.st));else{const ns=clamp(g.st0+dt,0,g.st0+g.d0-.3);o.d=g.d0-(ns-g.st0);o.st=ns}detach(o);g.b.style.left=o.st/tot*100+'%';g.b.style.width=o.d/tot*100+'%'}
 else if(g.h=='r'){o.d=Math.max(.5,g.d0+dt);g.b.style.width=o.d/tot*100+'%'}});
+const tapT=e=>clamp((e.clientX-$('#tli').getBoundingClientRect().left)/tlpps,0,total()),playAt=()=>{try{ensure();AC.resume();play(Math.min(t,Math.max(0,total()-.05)))}catch(x){}};
 const up=e=>{if(pinching){g=null;return}if(!g||e.pointerId!=g.id)return;const q=g;g=null;clearTimeout(q.lp);if(q.re){box.querySelectorAll('.tb').forEach(n=>n.classList.remove('lift','over'));if(q.to!=q.i){const[m]=S.splice(q.i,1);S.splice(q.to,0,m)}sel=q.to;selTx=-1;rStrip();rPanel();render(t);return}
-if(q.seek){if(!q.m&&Math.hypot(e.clientX-q.x0,e.clientY-q.y0)<6){const r=$('#tli').getBoundingClientRect();t=clamp((e.clientX-r.left)/tlpps,0,total());render(t)}return}
-if(q.k=='t'){if(!q.m)t=clamp(q.o.st+Math.min(1.2,q.o.d*.6),0,total());rTx();rTL();render(t)}
-else{if(q.m){rStrip();rPanel()}else{t=starts()[q.i]+Math.min(1.4,S[q.i].d*.6);rStrip();rPanel()}render(t)}};
+if(q.seek){if(!q.m&&Math.hypot(e.clientX-q.x0,e.clientY-q.y0)<6){const r=$('#tli').getBoundingClientRect();t=clamp((e.clientX-r.left)/tlpps,0,total());render(t);playAt()}return}
+if(q.k=='t'){if(!q.m)t=tapT(e);rTx();rTL();render(t);if(!q.m)playAt()}
+else{if(q.m){rStrip();rPanel()}else{t=tapT(e);rStrip();rPanel()}render(t);if(!q.m)playAt()}};
 box.addEventListener('touchmove',e=>{if(g&&g.re)e.preventDefault()},{passive:false});
 box.addEventListener('pointerup',up);box.addEventListener('pointercancel',()=>{if(g)clearTimeout(g.lp);g=null;box.querySelectorAll('.tb').forEach(n=>n.classList.remove('lift','over'))});
 addEventListener('resize',()=>rTL());
@@ -341,7 +346,7 @@ function fitFs(sc,f){const tx=sc.txt||'';for(let i=0;i<6;i++){const per=Math.max
 function cap(sc,lt){if(!sc.txt)return;const tp=T[tpl],s0=sc.s0??.4,ti=Math.min(sc.ti??.9,sc.d*.45),ou=Math.min(sc.ou??.4,sc.d*.45),ip=clamp((lt-s0)/ti),o=lt>sc.d-ou?clamp((sc.d-lt)/ou):1;if(ip<=0||o<=0)return;
 const fs=fitFs(sc,Math.round(Math.min(W,H)*.062*sc.sz*(tp.fs||1))),an=sc.an,al=sc.al||'c',e=1-Math.pow(1-ip,3),font=f=>`${tp.w} ${f}px ${tp.font}`,LS=f=>tp.ls*f+(f<fs*.5?f*.35:0)+(an=='track'?(1-e)*f*.6:0),setF=f=>{cx.font=font(f);if('letterSpacing'in cx)cx.letterSpacing=LS(f)+'px'};
 if(sc.vt=='v'){capV(sc,lt,fs,ip,o,e);return}cx.save();let L=[];if(sc.en)L.push({t:sc.en.toUpperCase(),f:Math.round(fs*.42)});
-sc.txt.split('\n').forEach((ln,pi)=>{const f=pi?Math.round(fs*.6):fs;setF(f);let cur='';for(const ch of[...(tp.up?ln.toUpperCase():ln)]){if(cx.measureText(cur+ch).width>W*.86&&cur){L.push({t:cur,f});cur=ch}else cur+=ch}L.push({t:cur,f})});
+sc.txt.split('\n').forEach((ln,pi)=>{const f=fs;setF(f);let cur='';for(const ch of[...(tp.up?ln.toUpperCase():ln)]){if(cx.measureText(cur+ch).width>W*.86&&cur){L.push({t:cur,f});cur=ch}else cur+=ch}L.push({t:cur,f})});
 const lhs=L.map(l=>l.f*1.45),bh=lhs.reduce((a,b)=>a+b,0),y0=H*sc.pos-bh/2,ys=[];let acc=y0;L.forEach((l,i)=>{ys.push(acc+lhs[i]/2);acc+=lhs[i]});
 const ax=sc.px!=null?W*sc.px:(al=='l'?W*.07:al=='r'?W*.93:W/2),ta=al=='l'?'left':al=='r'?'right':'center';cx.textBaseline='middle';
 const ws=L.map(l=>{setF(l.f);return cx.measureText(l.t).width}),mw=Math.max(...ws),bx=al=='l'?ax:al=='r'?ax-mw:ax-mw/2;
@@ -355,7 +360,7 @@ if(sc.bgOn??sc.band){cx.globalAlpha=ba;cx.fillStyle=rgba(sc.bg,.6);cx.fillRect(b
 if(sc.ln){const w=Math.min(mw,fs*3.2)*e,x=al=='r'?bx+mw-w:al=='c'?ax-w/2:bx;cx.globalAlpha=o;cx.fillStyle=$('#bc').value;cx.fillRect(x,y0-fs*.45,w,Math.max(3,fs*.07))}
 const all=L.reduce((a,l)=>a+l.t.length,0),n=an=='type'?Math.floor(all*ip):all;let u=0;
 cx.lineJoin='round';cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=fs*.25;cx.strokeStyle='rgba(0,0,0,.65)';cx.fillStyle=sc.col;
-L.forEach((l,i)=>{setF(l.f);cx.lineWidth=l.f*.14;cx.fillStyle=l.f<fs*.5?$('#bc').value:sc.col;const y=ys[i],sub=l.f<fs?.85:1;cx.textAlign=ta;
+L.forEach((l,i)=>{setF(l.f);cx.lineWidth=l.f*.14;cx.fillStyle=l.f<fs*.5?$('#bc').value:sc.col;const y=ys[i],sub=1;cx.textAlign=ta;
 const dr=(t,x,yy,a)=>{cx.globalAlpha=a*o*sub;glyph(sc,l.f,t,x,yy)};
 if(an=='type'){const sh=l.t.slice(0,Math.max(0,n-u));if(sh)dr(sh,ax,y,ba/o)}
 else if(an=='split'){const li=clamp(ip*1.7-i*.35),q=1-Math.pow(1-li,3);cx.save();cx.beginPath();cx.rect(0,y-lhs[i]/2,W,lhs[i]);cx.clip();dr(l.t,ax,y+(1-q)*lhs[i],clamp(li*3));cx.restore()}
