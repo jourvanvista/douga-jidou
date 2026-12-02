@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>動画メーカー</title>
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>動画メーカー</title>
 <style>
 :root{--bg:#161616;--p:#202020;--p2:#2b2b2b;--ln:#383838;--tx:#eee;--mu:#9a9a9a;--ac:#c9a96a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;height:100vh;display:grid;grid-template-rows:48px minmax(0,1fr) 150px 96px;grid-template-columns:270px minmax(0,1fr) 300px;overflow:hidden;grid-template-areas:"t t t""l c r""e e e""b b b"}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;height:100vh;display:grid;grid-template-rows:48px minmax(0,1fr) 150px 96px;grid-template-columns:clamp(300px,23vw,420px) minmax(0,1fr) clamp(300px,23vw,420px);overflow:hidden;grid-template-areas:"t t t""l c r""e e e""b b b"}
 .top{grid-area:t;display:flex;gap:8px;align-items:center;padding:0 12px;background:var(--p);border-bottom:1px solid var(--ln);overflow-x:auto;white-space:nowrap}
 .L{grid-area:l}.R{grid-area:r}.L,.R{background:var(--p);overflow:auto;padding:10px}.L{border-right:1px solid var(--ln)}.R{border-left:1px solid var(--ln)}
 .C{grid-area:c;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 10px;min-width:0;min-height:0;gap:8px;overflow:hidden}.C>*{flex:none}
@@ -41,6 +41,13 @@ small{color:var(--mu)}button:disabled{opacity:.35;cursor:default}#up{position:fi
 .tb.gh{outline:2px dashed #ffffffaa;z-index:1}.tb.lift{opacity:.4}.tb.over{outline:2px dashed #fff}
 .rh{position:absolute;top:0;width:14px;height:100%;background:#ffffff40;touch-action:none}.rh.l{left:0}.rh.r{right:0}
 #ph{position:absolute;top:0;bottom:0;width:2px;background:#ff5252;pointer-events:none;z-index:5}
+@media(min-width:901px){
+#ps{height:min(42vh,420px);min-height:200px;font-size:14px;line-height:1.7;padding:8px 10px}
+.row textarea,#pn3 textarea{min-height:96px;font-size:14px;line-height:1.6;padding:6px 8px}
+textarea{scrollbar-color:#666 #262626}
+button,select,input[type=text],input[type=number]{font-size:14px;padding:6px 10px}
+.row>label{width:96px;font-size:13px}
+}
 #tabs{display:none}
 @media(max-width:900px){
 html,body{overflow-x:hidden;width:100%}
@@ -66,7 +73,7 @@ input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea{f
 <div class="top g" data-t="p"><input id="pj" type="text" value="無題プロジェクト" style="width:150px"><button class="pri" onclick="gen($('#md').value)">自動生成</button>
 <select id="md" style="width:auto"><option value="auto">完全おまかせ</option><option value="order">素材の順番を維持</option><option value="script">台本に沿って生成</option><option value="manual">手動編集</option></select>
 <button onclick="gen($('#md').value==='manual'?'auto':$('#md').value)">別パターンを生成</button>
-<button class="pri" onclick="exportV()">MP4書き出し</button><button onclick="cancelExp()" id="cx" style="display:none">キャンセル</button><small id="cap"></small></div>
+<button class="pri" onclick="exportV()">MP4書き出し</button><button onclick="cancelExp()" id="cx" style="display:none">キャンセル</button><small id="cap"></small><small style="margin-left:auto;color:#777;flex:none">ver 12/02-c</small></div>
 
 <div class="L">
 <div class="g" data-t="m"><h4>素材</h4><div class="drop" id="dz" onclick="$('#fi').click()">写真・動画をドロップ／クリック</div><input id="fi" type="file" multiple accept="image/*,video/*,.mov,.mp4,.m4v,.heic" hidden><div id="al"></div></div>
