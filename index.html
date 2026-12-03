@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>動画メーカー</title>
 <style>
 :root{--bg:#161616;--p:#202020;--p2:#2b2b2b;--ln:#383838;--tx:#eee;--mu:#9a9a9a;--ac:#c9a96a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;height:100vh;display:grid;grid-template-rows:48px minmax(0,1fr) 150px 96px;grid-template-columns:clamp(300px,23vw,420px) minmax(0,1fr) clamp(300px,23vw,420px);overflow:hidden;grid-template-areas:"t t t""l c r""e e e""b b b"}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;height:100vh;display:grid;grid-template-rows:48px minmax(0,1fr) var(--tlh,150px) var(--bh,96px);grid-template-columns:var(--lw,clamp(300px,23vw,420px)) minmax(0,1fr) var(--rw,clamp(300px,23vw,420px));overflow:hidden;grid-template-areas:"t t t""l c r""e e e""b b b"}
 .top{grid-area:t;display:flex;gap:8px;align-items:center;padding:0 12px;background:var(--p);border-bottom:1px solid var(--ln);overflow-x:auto;white-space:nowrap}
 .L{grid-area:l}.R{grid-area:r}.L,.R{background:var(--p);overflow:auto;padding:10px}.L{border-right:1px solid var(--ln)}.R{border-left:1px solid var(--ln)}
 .C{grid-area:c;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 10px;min-width:0;min-height:0;gap:8px;overflow:hidden}.C>*{flex:none}
 #cv{flex:1 1 0!important;min-height:0;width:100%;max-width:100%;object-fit:contain;background:#000;box-shadow:0 8px 40px #0008}
-@media(min-width:901px) and (max-height:760px){body{grid-template-rows:48px minmax(0,1fr) 150px 0}.B{display:none}}
+@media(min-width:901px) and (max-height:760px){body{grid-template-rows:48px minmax(0,1fr) var(--tlh,150px) 0}.B{display:none}}
 .B{grid-area:b;background:var(--p);border-top:1px solid var(--ln);padding:8px 10px;overflow-x:auto;position:relative}
 h4{margin:14px 0 6px;font-size:12px;color:var(--ac);letter-spacing:.08em}h4:first-child{margin-top:0}
 button,select,input,textarea{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:5px 8px}
@@ -29,6 +29,7 @@ textarea{width:100%;resize:vertical}input[type=range]{padding:0;width:100%}input
 .car{display:flex;flex-direction:column;gap:8px}.car button{width:40px;height:40px;padding:0;font-size:18px}
 .cck{position:absolute;left:6px;top:6px;z-index:2;width:20px;height:20px}
 input[type=file]{min-width:0;max-width:100%;flex:1;font-size:12px}
+.sp{position:fixed;z-index:30;display:none;background:transparent;transition:background .15s}.sp:hover,.sp.on{background:rgba(201,169,106,.55)}#sp1,#sp2{width:7px;cursor:col-resize}#sp3,#sp4{left:0;right:0;height:7px;cursor:row-resize}
 small{color:var(--mu)}button:disabled{opacity:.35;cursor:default}#up{position:fixed;right:14px;bottom:16px;z-index:15;display:none;background:var(--ac);color:#111;font-weight:600;border:0;padding:12px 16px;border-radius:24px;box-shadow:0 4px 16px #0008}.ctl{display:flex;gap:10px;align-items:center;width:min(100%,960px);flex-wrap:wrap}.ctl #seek{flex:1;min-width:120px}.big{font-size:15px;padding:10px 20px}.bt{display:inline-block;background:var(--ac);color:#111;font-weight:600;padding:12px 26px;border-radius:8px;text-decoration:none;font-size:16px}#ov{display:none;position:fixed;inset:0;background:#000c;z-index:20;align-items:center;justify-content:center}#ovb{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:20px;width:min(560px,92vw);text-align:center}#ovb video{width:100%;max-height:48vh;background:#000;border-radius:8px;margin:10px 0}.bar{height:8px;background:var(--p2);border-radius:4px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:var(--ac)}
 .sc{touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.sc img,.sc video{pointer-events:none;-webkit-user-drag:none}.sc.over{outline:2px dashed var(--ac);outline-offset:-2px}#cv{touch-action:none}
 .E{grid-area:e;background:var(--p);border-top:1px solid var(--ln);padding:6px 10px;display:flex;flex-direction:column;min-height:0}
@@ -67,13 +68,13 @@ body[data-tab=p] .top.g{display:flex}
 #al{display:grid;grid-template-columns:1fr 1fr;gap:6px}.as{margin:0;background:var(--p2);padding:4px;border-radius:6px;justify-content:space-between}.as span{display:none}.as .th{width:56px;height:40px}
 .row>label{width:76px}input[type=file]{min-width:0;max-width:100%;flex:1;font-size:12px}.row select,.row input[type=range],.row input[type=text],.row input[type=number]{flex:1;min-width:0}
 input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea{font-size:16px}body[data-tab=e] .vsw.g{display:flex}.vsw.g{order:2;flex:none;padding:8px 10px}
-#pj{width:100%!important}#up{display:none!important}
+#pj{width:100%!important}.sp{display:none!important}#up{display:none!important}
 }
 </style></head><body>
 <div class="top g" data-t="p"><input id="pj" type="text" value="無題プロジェクト" style="width:150px"><button class="pri" onclick="gen($('#md').value)">自動生成</button>
 <select id="md" style="width:auto"><option value="auto">完全おまかせ</option><option value="order">素材の順番を維持</option><option value="script">台本に沿って生成</option><option value="manual">手動編集</option></select>
 <button onclick="gen($('#md').value==='manual'?'auto':$('#md').value)">別パターンを生成</button>
-<button class="pri" onclick="exportV()">MP4書き出し</button><button onclick="cancelExp()" id="cx" style="display:none">キャンセル</button><small id="cap"></small><small style="margin-left:auto;color:#777;flex:none">ver 12/02-c</small></div>
+<button class="pri" onclick="exportV()">MP4書き出し</button><button onclick="cancelExp()" id="cx" style="display:none">キャンセル</button><small id="cap"></small><small style="margin-left:auto;color:#777;flex:none">ver 12/03-b</small></div>
 
 <div class="L">
 <div class="g" data-t="m"><h4>素材</h4><div class="drop" id="dz" onclick="$('#fi').click()">写真・動画をドロップ／クリック</div><input id="fi" type="file" multiple accept="image/*,video/*,.mov,.mp4,.m4v,.heic" hidden><div id="al"></div></div>
@@ -118,7 +119,7 @@ input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea{f
 </div>
 
 <div class="E g" id="gE" data-t="e"><div class="tlh"><b>タイムライン</b><small>映像は長押しで並べ替え</small><button onclick="zoomBy(.6)">－</button><span id="zl" style="min-width:34px;text-align:center">全体</span><button onclick="zoomBy(1.6)">＋</button><button onclick="addTx()">＋文字</button><button onclick="splitTx()">分割</button><button onclick="delTx()">字幕を削除</button></div><div id="tl2"><div id="tli"></div></div></div>
-<div class="B g" data-t="s"><div id="strip"></div><small>長押し（パソコンはドラッグ）で並べ替え</small></div><div id="toast"></div><button id="up" onclick="toTop()">↑ 再生画面へ戻る</button><div id="ov"><div id="ovb"></div></div>
+<div class="B g" data-t="s"><div id="strip"></div><small>長押し（パソコンはドラッグ）で並べ替え</small></div><div class="sp" id="sp1" title="ドラッグで左の欄の幅を変更（ダブルクリックで元に戻す）"></div><div class="sp" id="sp2" title="ドラッグで右の欄の幅を変更（ダブルクリックで元に戻す）"></div><div class="sp" id="sp3" title="ドラッグでタイムラインの高さを変更（ダブルクリックで元に戻す）"></div><div class="sp" id="sp4" title="ドラッグでシーン一覧の高さを変更（ダブルクリックで元に戻す）"></div><div id="toast"></div><button id="up" onclick="toTop()">↑ 再生画面へ戻る</button><div id="ov"><div id="ovb"></div></div>
 
 <script>
 const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
@@ -194,7 +195,7 @@ if(bgm){const s=AC.createBufferSource(),g=AC.createGain(),v=+$('#bv').value;s.bu
 async function addFiles(fs,rs){try{ensure()}catch(e){}const before=assets.length;if(!rs)toast('読み込み中…');for(const[fi,f]of fs.entries()){const v=f.type.startsWith('video')||/\.(mp4|mov|m4v|webm)$/i.test(f.name),im=f.type.startsWith('image')||/\.(jpe?g|png|webp|gif|avif|heic|heif)$/i.test(f.name);if(!v&&!im){toast(f.name+'：未対応の形式です（JPG/PNG/WebP/MP4など）');continue}
 const url=URL.createObjectURL(f),el=v?document.createElement('video'):new Image();
 try{await new Promise((ok,ng)=>{el.onerror=()=>ng('err');if(v){el.preload='auto';el.playsInline=true;el.setAttribute('playsinline','');const d=()=>el.videoWidth?ok():ng('nodim');el.onloadedmetadata=()=>{try{el.currentTime=.05}catch(e){}};el.onloadeddata=d;el.onseeked=d;setTimeout(()=>el.videoWidth?ok():ng('timeout'),10000);el.src=url;el.load()}else{el.onload=ok;el.src=url}})}catch(e){toast(v?'「'+f.name+'」の映像をこの端末のブラウザで再生できません。スマホ動画（H.265/HEVC）はパソコンのChromeなどで非対応のことがあります。撮影したスマホのSafari/Chromeで開くか、カメラ設定を「互換性優先(H.264)」にして撮り直してください':'「'+f.name+'」を読み込めません'+(/heic|heif/i.test(f.name)?'（HEIC形式はこのブラウザで非対応です。JPEGに変えるか、iPhoneのSafariで開いてください）':''));URL.revokeObjectURL(url);continue}
-const a={id:rs?rs[fi].id:uid++,v,el,url,name:f.name,use:rs?rs[fi].use:true};if(v&&AC){try{const m=AC.createMediaElementSource(el),g=AC.createGain();g.gain.value=+$('#vo').value;m.connect(g);g.connect(master);a.g=g}catch(e){el.muted=true}}assets.push(a);if(!rs)dbSet('f','a'+a.id,f)}rAssets();const nw=assets.slice(before);if(!nw.length||rs)return;quota();if(!S.length)gen('auto');else{sel=assignNew(nw);selTx=-1;rStrip();rPanel();t=starts()[sel];render(t)}toast(nw.length+'件の素材を追加しました')}
+const a={id:rs?rs[fi].id:uid++,v,el,url,name:f.name,use:rs?rs[fi].use:true};if(v&&AC){try{const m=AC.createMediaElementSource(el),g=AC.createGain();g.gain.value=+$('#vo').value;m.connect(g);g.connect(master);a.g=g}catch(e){el.muted=true}}assets.push(a);if(!rs)dbSet('f','a'+a.id,f)}rAssets();const nw=assets.slice(before);if(!nw.length||rs)return;quota();if(!S.length)gen('auto');else{assignNew(nw);rStrip();rPanel();render(t)}toast(nw.length+'件の素材を追加しました')}
 $('#fi').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
 const dz=$('#dz');dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');addFiles([...e.dataTransfer.files])};
 $('#lg').onchange=e=>{const f=e.target.files[0];if(!f)return;dbSet('f','logo',f);const i=new Image();i.onload=()=>{logoImg=i;render(t)};i.src=URL.createObjectURL(f)};
@@ -223,7 +224,7 @@ function detach(x){x.auto=false;const i=S.findIndex(q=>q.k==x.sk);if(i>=0)x.off=
 function delScene(i){const o=S[i];if(!o)return;TX=TX.filter(x=>x.sk!=o.k);S.splice(i,1);sel=-1;selTx=-1;detOpen=pkOpen=-1;rStrip();rPanel();rTx();t=Math.min(t,total());render(t)}
 function setAsset(id){const sc=S[sel];if(!sc)return;sc.a=id;if(id!=null)fitScene(sc);placeTX();rStrip();rPanel();rTL();render(t)}
 function assignNew(nw){let first=-1;nw.forEach(a=>{let e=S.findIndex(sc=>!assets.some(x=>x.id==sc.a));if(e>=0){S[e].a=a.id;fitScene(S[e])}else{S.push(mk(a,'',S.length,vlen(a)||3));e=S.length-1}if(first<0)first=e});placeTX();return first}
-function addScene(id){const a=assets.find(x=>x.id==id);if(!a)return;let e=(sel>=0&&S[sel]&&!assets.some(x=>x.id==S[sel].a))?sel:S.findIndex(sc=>!assets.some(x=>x.id==sc.a));if(e>=0){S[e].a=id;fitScene(S[e])}else{S.push(mk(a,'',S.length,vlen(a)||3));e=S.length-1}placeTX();sel=e;selTx=-1;rStrip();rPanel();t=starts()[e];render(t);toast('シーン'+(e+1)+'に素材を入れました')}
+function addScene(id){const a=assets.find(x=>x.id==id);if(!a)return;let e=(sel>=0&&S[sel]&&!assets.some(x=>x.id==S[sel].a))?sel:S.findIndex(sc=>!assets.some(x=>x.id==sc.a));if(e>=0){S[e].a=id;fitScene(S[e])}else{S.push(mk(a,'',S.length,vlen(a)||3));e=S.length-1}placeTX();rStrip();rPanel();render(t);toast('シーン'+(e+1)+'に素材を入れました')}
 /* ---------- strip / panel ---------- */
 let dragI=-1;
 function rStrip(){placeTX();const e=$('#strip');e.innerHTML=S.map((s,i)=>{const a=assets.find(x=>x.id==s.a);return`<div class="sc ${i==sel?'sel':''}" data-i="${i}">${a?thumb(a):''}<i>${s.lock?'🔒':''}</i><b>${i+1} · ${s.d.toFixed(1)}s</b></div>`}).join('')||'<small>素材を取り込み「自動生成」を押すとシーンが並びます</small>';
@@ -263,13 +264,14 @@ function styleAll(){const x=TX[selTx];if(!x)return;TX.forEach(y=>{Object.assign(
 function drawTicks(){const tot=total(),k=$('#tkr');if(!k||!tot)return;const step=[.5,1,2,5,10,15,30,60].find(q=>q*tlpps>=44)||60;let h='';for(let x=0;x<=tot+1e-6;x+=step)h+=`<span class="tk" style="left:${x/tot*100}%">${Math.round(x*10)/10}s</span>`;k.innerHTML=h}
 function setZoom(z,cx){const box=$('#tl2'),tot=total();if(!box||!tot||!$('#tlw'))return;z=clamp(z,1,24);if(z<1.05)z=1;const r=box.getBoundingClientRect(),ax=(cx==null?r.left+box.clientWidth/2:cx)-r.left,tc=(ax+box.scrollLeft)/tlpps;zoom=z;const w=Math.max(box.clientWidth-4,200)*z;$('#tlw').style.width=w+'px';tlpps=w/tot;box.scrollLeft=tc*tlpps-ax;drawTicks();$('#zl').textContent=z==1?'全体':'×'+z.toFixed(1)}
 const zoomBy=f=>setZoom(zoom*f);
-function rTL(){const box=$('#tl2'),el=$('#tli');if(!box||!box.clientWidth)return;const tot=total();if(!tot){el.innerHTML='<small style="padding:8px;display:block">素材を取り込み「自動生成」すると並びます</small>';return}
+function rTL(){const box=$('#tl2'),el=$('#tli');if(!box||!box.clientWidth)return;const sx=box.scrollLeft,sy=box.scrollTop;const tot=total();if(!tot){el.innerHTML='<small style="padding:8px;display:block">素材を取り込み「自動生成」すると並びます</small>';return}
 const w=Math.max(box.clientWidth-4,200)*zoom;tlpps=w/tot;const st=starts(),P=v=>(v/tot*100)+'%';
-let h=`<div id="tlw" style="width:${w}px;position:relative"><div class="tr" id="tkr" style="height:14px"></div><div class="tr" style="height:44px">`+S.map((sc,i)=>{const a=assets.find(x=>x.id==sc.a);return`<div class="tb v ${i==sel?'on':''} ${selTx>=0&&TX[selTx]&&TX[selTx].sk==sc.k?'gh':''} ${a?'':'empty'}" data-k="s" data-i="${i}" style="left:${P(st[i])};width:${P(sc.d)}">${a?thumb(a,'th'):''}<b>${i+1}</b><i class="rh r" data-h="r"></i></div>`}).join('')+'</div>';
 const ord=TX.map((x,j)=>j).sort((a,b)=>TX[a].st-TX[b].st),ends=[],lane=[];ord.forEach(j=>{let l=0;while(ends[l]!=null&&ends[l]>TX[j].st+.01)l++;ends[l]=TX[j].st+TX[j].d;lane[j]=l});const nl=Math.max(1,...lane.map(l=>l+1));
+const VH=Math.max(44,Math.min(220,box.clientHeight-14-nl*30-(bgm?24:0)-14));
+let h=`<div id="tlw" style="width:${w}px;position:relative"><div class="tr" id="tkr" style="height:14px"></div><div class="tr" style="height:${VH}px">`+S.map((sc,i)=>{const a=assets.find(x=>x.id==sc.a);return`<div class="tb v ${i==sel?'on':''} ${selTx>=0&&TX[selTx]&&TX[selTx].sk==sc.k?'gh':''} ${a?'':'empty'}" data-k="s" data-i="${i}" style="left:${P(st[i])};width:${P(sc.d)}">${a?thumb(a,'th'):''}<b>${i+1}</b><i class="rh r" data-h="r"></i></div>`}).join('')+'</div>';
 h+=`<div class="tr" style="height:${nl*30}px">`+TX.map((x,j)=>`<div class="tb x ${j==selTx?'on':''} ${sel>=0&&S[sel]&&x.sk==S[sel].k?'gh':''}" data-k="t" data-i="${j}" style="left:${P(x.st)};width:${P(x.d)};top:${lane[j]*30}px;height:28px"><span style="pointer-events:none">${esc(x.txt||'')}</span><i class="rh l" data-h="l"></i><i class="rh r" data-h="r"></i></div>`).join('')+'</div>';
 if(bgm)h+=`<div class="tr" style="height:22px"><div class="tb b" style="left:0;width:100%;line-height:20px;height:20px">♪ BGM</div></div>`;
-h+=`<div id="ph" style="left:${t/tot*100}%"></div></div>`;el.innerHTML=h;drawTicks();$('#zl').textContent=zoom==1?'全体':'×'+zoom.toFixed(1)}
+h+=`<div id="ph" style="left:${t/tot*100}%"></div></div>`;el.innerHTML=h;box.scrollLeft=sx;box.scrollTop=sy;drawTicks();$('#zl').textContent=zoom==1?'全体':'×'+zoom.toFixed(1)}
 (()=>{const box=$('#tl2');let g=null;
 box.addEventListener('pointerdown',e=>{const b=e.target.closest('.tb'),h=e.target.dataset&&e.target.dataset.h||null;if(!b){g={seek:1,x0:e.clientX,y0:e.clientY,id:e.pointerId,m:0};return}
 const k=b.dataset.k,i=+b.dataset.i,o=k=='t'?TX[i]:S[i];if(!o)return;g={k,i,o,h,x0:e.clientX,id:e.pointerId,st0:k=='t'?o.st:0,d0:o.d,m:0,b};
@@ -279,9 +281,9 @@ if(g.k=='t'){if(!g.h)o.st=clamp(g.st0+dt,0,Math.max(0,tot-.3));else if(g.h=='r')
 else if(g.h=='r'){o.d=Math.max(.5,g.d0+dt);g.b.style.width=o.d/tot*100+'%'}});
 const tapT=e=>clamp((e.clientX-$('#tli').getBoundingClientRect().left)/tlpps,0,total()),playAt=()=>{try{ensure();AC.resume();play(Math.min(t,Math.max(0,total()-.05)))}catch(x){}};
 const up=e=>{if(pinching){g=null;return}if(!g||e.pointerId!=g.id)return;const q=g;g=null;clearTimeout(q.lp);if(q.re){box.querySelectorAll('.tb').forEach(n=>n.classList.remove('lift','over'));if(q.to!=q.i){const[m]=S.splice(q.i,1);S.splice(q.to,0,m)}sel=q.to;selTx=-1;rStrip();rPanel();render(t);return}
-if(q.seek){if(!q.m&&Math.hypot(e.clientX-q.x0,e.clientY-q.y0)<6){const r=$('#tli').getBoundingClientRect();t=clamp((e.clientX-r.left)/tlpps,0,total());render(t);playAt()}return}
-if(q.k=='t'){if(!q.m)t=tapT(e);rTx();rTL();render(t);if(!q.m)playAt()}
-else{if(q.m){rStrip();rPanel()}else{t=tapT(e);rStrip();rPanel()}render(t);if(!q.m)playAt()}};
+if(q.seek){if(!q.m&&Math.hypot(e.clientX-q.x0,e.clientY-q.y0)<6){const r=$('#tli').getBoundingClientRect();if(playing)pause();t=clamp((e.clientX-r.left)/tlpps,0,total());render(t)}return}
+if(q.k=='t'){if(!q.m){if(playing)pause();t=tapT(e)}rTx();rTL();render(t)}
+else{if(q.m){rStrip();rPanel()}else{if(playing)pause();t=tapT(e);rStrip();rPanel()}render(t)}};
 box.addEventListener('touchmove',e=>{if(g&&g.re)e.preventDefault()},{passive:false});
 box.addEventListener('pointerup',up);box.addEventListener('pointercancel',()=>{if(g)clearTimeout(g.lp);g=null;box.querySelectorAll('.tb').forEach(n=>n.classList.remove('lift','over'))});
 addEventListener('resize',()=>rTL());
@@ -495,6 +497,28 @@ if(el.classList.contains('ctx')){fitTa(el);let x=lnk(sc,starts()[i]);if(!x){x=mk
 const k=el.dataset.k;if(!k)return;const v=el.type=='checkbox'?el.checked:el.type=='range'||el.type=='number'?+el.value:el.value;
 if(el.closest('.sf')){sc[k]=v;if(k=='d'||k=='lock'){placeTX();rTL()}render(t)}else if(el.closest('.tf')){const x=lnk(sc,starts()[i]);if(x){x[k]=v;rTL();render(t)}}})})();
 addEventListener('resize',()=>{$('#gE').style.display=(edv=='c'&&isMob())?'none':''});
+
+/* ---------- 画面のサイズ調整（PC） ---------- */
+(()=>{const root=document.documentElement,K='vm_layout',MK={l:'lw',r:'rw',t:'tlh',b:'bh'};let lay={};try{lay=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const apply=()=>Object.values(MK).forEach(k=>{if(lay[k]!=null)root.style.setProperty('--'+k,lay[k]+'px');else root.style.removeProperty('--'+k)});apply();
+const hs={l:$('#sp1'),r:$('#sp2'),t:$('#sp3'),b:$('#sp4')},desk=()=>matchMedia('(min-width:901px)').matches,rc=q=>document.querySelector(q).getBoundingClientRect();
+function place(){if(!desk())return;const L=rc('.L'),R=rc('.R'),E=rc('#gE'),B=rc('.B');
+Object.assign(hs.l.style,{display:'block',left:(L.right-3)+'px',top:L.top+'px',height:L.height+'px'});Object.assign(hs.r.style,{display:'block',left:(R.left-3)+'px',top:R.top+'px',height:R.height+'px'});
+Object.assign(hs.t.style,{display:'block',top:(E.top-3)+'px'});if(B.height>0)Object.assign(hs.b.style,{display:'block',top:(B.top-3)+'px'});else hs.b.style.display='none'}
+let drag=null;
+Object.entries(hs).forEach(([k,h])=>{
+h.addEventListener('pointerdown',e=>{drag=k;try{h.setPointerCapture(e.pointerId)}catch(x){}h.classList.add('on');e.preventDefault()});
+h.addEventListener('pointermove',e=>{if(drag!=k)return;const W=innerWidth,H=innerHeight;
+if(k=='l')lay.lw=Math.round(clamp(e.clientX,220,Math.min(720,W-520)));
+else if(k=='r')lay.rw=Math.round(clamp(W-e.clientX,240,Math.min(720,W-520)));
+else if(k=='t'){const bh=rc('.B').height;lay.tlh=Math.round(clamp(H-e.clientY-bh,90,H-48-180-bh))}
+else lay.bh=Math.round(clamp(H-e.clientY,56,380));
+apply();place()});
+const end=()=>{if(drag!=k)return;drag=null;h.classList.remove('on');try{localStorage.setItem(K,JSON.stringify(lay))}catch(x){}place();rTL()};
+h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+h.addEventListener('dblclick',()=>{delete lay[MK[k]];apply();try{localStorage.setItem(K,JSON.stringify(lay))}catch(x){}place();rTL()})});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{place();clearTimeout(window.__rt);window.__rt=setTimeout(rTL,120)});['.L','.R','#gE','.B','#tl2'].forEach(q=>{const e=document.querySelector(q);if(e)ro.observe(e)})}
+addEventListener('resize',place);setTimeout(place,50);setInterval(place,1500)})();
 /* ---------- init ---------- */
 (()=>{const m=window.MediaRecorder?(['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4'].some(x=>MediaRecorder.isTypeSupported(x))?'MP4(H.264/AAC)書き出し対応':'このブラウザはWebM書き出しのみ'):'書き出し非対応ブラウザ';$('#cap').textContent=m})();
 $('#gef').onchange=$('#gcm').onchange=applyG;addEventListener('scroll',()=>{$('#up').style.display=scrollY>500?'block':'none'});window.onerror=m=>toast('エラー：'+m);window.onunhandledrejection=e=>toast('エラー：'+(e.reason&&e.reason.message||e.reason));tab('m');{let v='t';try{v=localStorage.getItem('vm_view')||'t'}catch(e){}setView(v)}pick('LUXURY');size();render(0);restore();
