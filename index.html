@@ -76,7 +76,7 @@ input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea{f
 <div class="top g" data-t="p"><input id="pj" type="text" value="無題プロジェクト" style="width:150px"><button class="pri" onclick="gen($('#md').value)">自動生成</button>
 <select id="md" style="width:auto"><option value="auto">完全おまかせ</option><option value="order">素材の順番を維持</option><option value="script">台本に沿って生成</option><option value="manual">手動編集</option></select>
 <button onclick="gen($('#md').value==='manual'?'auto':$('#md').value)">別パターンを生成</button>
-<button class="pri" onclick="exportV()">MP4書き出し</button><button onclick="cancelExp()" id="cx" style="display:none">キャンセル</button><small id="cap"></small><small style="margin-left:auto;color:#777;flex:none">ver 12/05-a</small></div>
+<button class="pri" onclick="exportV()">MP4書き出し</button><button onclick="cancelExp()" id="cx" style="display:none">キャンセル</button><small id="cap"></small><small style="margin-left:auto;color:#777;flex:none">ver 12/05-b</small></div>
 
 <div class="L">
 <div class="g" data-t="m"><h4>素材</h4><div class="drop" id="dz" onclick="$('#fi').click()">写真・動画をドロップ／クリック</div><input id="fi" type="file" multiple accept="image/*,video/*,.mov,.mp4,.m4v,.heic" hidden><div id="al"></div></div>
@@ -180,7 +180,7 @@ const trOf=(tp,i)=>i?(tp.trs?tp.trs[i%tp.trs.length]:tp.tr):'cut';
 const BB=new Map();
 const FONTS={gothic:{f:'"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif',w:600},mincho:{f:'"Hiragino Mincho ProN","Yu Mincho","MS PMincho",serif',w:500},maru:{f:'"Hiragino Maru Gothic ProN","Rounded Mplus 1c","Yu Gothic",sans-serif',w:700},impact:{f:'Impact,"Arial Black","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif',w:900},light:{f:'"Hiragino Sans","Yu Gothic Light","Yu Gothic","Meiryo",sans-serif',w:300},serif:{f:'Georgia,"Times New Roman","Hiragino Mincho ProN",serif',w:400},mono:{f:'"SF Mono",Consolas,"Courier New","Hiragino Sans",monospace',w:500},hand:{f:'"Segoe Script","Bradley Hand","Comic Sans MS","Hiragino Maru Gothic ProN",cursive',w:500}};
 const fnt=(sc,tp,f)=>{const o=FONTS[sc.fo];return`${o?o.w:tp.w} ${f}px ${o?o.f:tp.font}`};
-let logoFile=null,BL=[],BG=[],bgk=1,selBg=-1;
+let rto=0,vtrack=null,wl=null,hid=false,logoFile=null,BL=[],BG=[],bgk=1,selBg=-1;
 let TX=[],txId=1,skc=1,selTx=-1,tlpps=10,zoom=1,pinching=false;
 let tpl='LUXURY',assets=[],S=[],sel=-1,playing=false,t=0,AC,master,mon,dest,bgm=null,se=null,tStart=0,raf,srcs=[],rec=null,exp=false,cancelled=false,onEnd=null,stopAt=null,W=1920,H=1080,logoImg=null,uid=1;
 const cv=$('#cv'),cx=cv.getContext('2d');
@@ -424,8 +424,10 @@ document.querySelectorAll('.sc').forEach((e,i)=>e.classList.toggle('cur',i==at(t
 $('#seek').onpointerdown=()=>ui.s=1;$('#seek').onpointerup=()=>ui.s=0;$('#seek').oninput=e=>{if(playing)pause();t=e.target.value/1000*total();render(t)};
 /* ---------- play / export ---------- */
 function play(from=0,sa=null){if(!S.length)return;ensure();AC.resume();pause();tStart=AC.currentTime-from;playing=true;stopAt=sa;startAudio(from);$('#pb').textContent='■ 停止';tick()}
-function tick(){if(!playing)return;t=AC.currentTime-tStart;const end=Math.min(stopAt??1e9,total());if(t>=end){t=end;const f=onEnd;pause();render(t);if(f){onEnd=null;f()}return}render(t);raf=requestAnimationFrame(tick)}
-function pause(){playing=false;cancelAnimationFrame(raf);if(AC)stopAudio();assets.forEach(a=>a.v&&a.el.pause());$('#pb').textContent='▶ 再生'}
+function tick(){if(!playing)return;t=AC.currentTime-tStart;const end=Math.min(stopAt??1e9,total());if(t>=end){t=end;const f=onEnd;pause();render(t);rf();if(f){onEnd=null;f()}return}render(t);rf();if(exp||document.hidden)rto=setTimeout(tick,1000/30);else raf=requestAnimationFrame(tick)}
+const rf=()=>{if(exp&&vtrack&&vtrack.requestFrame)try{vtrack.requestFrame()}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(exp&&document.hidden)hid=true});
+function pause(){playing=false;cancelAnimationFrame(raf);clearTimeout(rto);if(AC)stopAudio();assets.forEach(a=>a.v&&a.el.pause());$('#pb').textContent='▶ 再生'}
 async function togglePlay(){if(playing){pause();return}ensure();AC.resume();play(t>=total()-.05?0:t)}
 function isTaint(el){try{const c=document.createElement('canvas');c.width=c.height=2;const g=c.getContext('2d');g.drawImage(el,0,0,2,2);g.getImageData(0,0,1,1);return false}catch(e){return !!(e&&e.name=='SecurityError')}}
 async function healAssets(){const bad=[];for(const a of assets){if(a.v&&!a.el.videoWidth)continue;if(!isTaint(a.el))continue;if(!a.v&&a.f){try{const bm=await createImageBitmap(a.f);if(!isTaint(bm)){a.el=bm;continue}}catch(e){}}bad.push(a.name)}
@@ -433,13 +435,13 @@ if(logoImg&&isTaint(logoImg)){let ok=false;if(logoFile){try{const bm=await creat
 async function exportV(){if(!S.length)return toast('シーンがありません');const bad=await healAssets();if(bad.length)return toast('次の素材が原因で書き出せません：'+bad.join('、')+'。ブラウザが「外部から読み込んだ画像・動画」と判断しています。これらを一度削除して、パソコンやスマホのファイルから取り込み直してください。');exportV2()}
 function exportV2(){if(!S.length)return toast('シーンがありません');if(S.some(x=>!assets.some(a=>a.id==x.a))&&!confirm('素材が未選択のシーンは、黒い画面になります。このまま書き出しますか？'))return;if(!window.MediaRecorder||!cv.captureStream)return toast('このブラウザは書き出しに未対応です。Chrome / Edge の最新版をお使いください');
 ensure();AC.resume();const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));if(!mt)return toast('対応する動画形式がありません');
-const ext=mt.startsWith('video/mp4')?'mp4':'webm',ch=[],st=cv.captureStream(30);dest.stream.getAudioTracks().forEach(x=>st.addTrack(x));
+const ext=mt.startsWith('video/mp4')?'mp4':'webm',ch=[],st=cv.captureStream(typeof CanvasCaptureMediaStreamTrack!='undefined'&&CanvasCaptureMediaStreamTrack.prototype.requestFrame?0:30);vtrack=st.getVideoTracks()[0];dest.stream.getAudioTracks().forEach(x=>st.addTrack(x));
 try{rec=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:H>=1080?8e6:4e6,audioBitsPerSecond:192e3})}catch(e){return toast('書き出しを開始できません：'+e.message)}
 rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.onerror=e=>{toast('書き出しエラー：'+(e.error&&e.error.message||'不明'));fin();hideOv()};
 rec.onstop=()=>{fin();if(cancelled){hideOv();return toast('書き出しをキャンセルしました')}const b=new Blob(ch,{type:mt.split(';')[0]}),u=URL.createObjectURL(b),nm=($('#pj').value||'video')+'.'+ext;
-showOv(`<h3 style="margin:0">✓ 動画が完成しました</h3><video controls playsinline src="${u}"></video><div><small>${ext.toUpperCase()}形式・${(b.size/1048576).toFixed(1)}MB${ext=='webm'?'（このブラウザはMP4非対応のためWebMです）':''}</small></div><div style="margin:14px 0"><a class="bt" href="${u}" download="${nm}">動画を保存する</a></div><button onclick="hideOv()">閉じる</button><div style="margin-top:8px"><small>保存先は、お使いのブラウザのダウンロードフォルダです。</small></div>`)};
-function fin(){exp=false;mon.gain.value=1;$('#cx').style.display='none';$('#st').textContent=''}
-mon.gain.value=0;cancelled=false;exp=true;showOv('<h3 style="margin:0">動画を書き出し中… <span id="pp">0%</span></h3><div class="bar"><i id="pbar"></i></div><small>完成まで、このタブを開いたままにしてください。</small><div style="margin-top:12px"><button onclick="cancelExp()">キャンセル</button></div>');rec.start(1000);onEnd=()=>setTimeout(()=>rec.state!='inactive'&&rec.stop(),400);play(0)}
+showOv(`<h3 style="margin:0">✓ 動画が完成しました</h3><video controls playsinline src="${u}"></video>${hid?'<div style="color:#ff9d6a;margin:6px 0">⚠ 書き出し中に別のタブへ移ったため、映像が正しく録画できていない可能性があります。再生して確認し、おかしければ、このタブを開いたまま書き出し直してください。</div>':''}<div><small>${ext.toUpperCase()}形式・${(b.size/1048576).toFixed(1)}MB${ext=='webm'?'（このブラウザはMP4非対応のためWebMです）':''}</small></div><div style="margin:14px 0"><a class="bt" href="${u}" download="${nm}">動画を保存する</a></div><button onclick="hideOv()">閉じる</button><div style="margin-top:8px"><small>保存先は、お使いのブラウザのダウンロードフォルダです。</small></div>`)};
+function fin(){exp=false;vtrack=null;if(wl){try{wl.release()}catch(e){}wl=null}mon.gain.value=1;$('#cx').style.display='none';$('#st').textContent=''}
+mon.gain.value=.2;cancelled=false;exp=true;hid=false;try{navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})}catch(e){}showOv('<h3 style="margin:0">動画を書き出し中… <span id="pp">0%</span></h3><div class="bar"><i id="pbar"></i></div><small>完成まで、このタブを開いたまま、他のタブやアプリに切り替えずにお待ちください（切り替えると、映像が止まってしまうことがあります）。</small><div style="margin-top:12px"><button onclick="cancelExp()">キャンセル</button></div>');rec.start(1000);onEnd=()=>setTimeout(()=>rec.state!='inactive'&&rec.stop(),400);play(0)}
 const showOv=h=>{$('#ovb').innerHTML=h;$('#ov').style.display='flex'},hideOv=()=>{$('#ov').style.display='none';$('#ovb').innerHTML=''};
 function cancelExp(){cancelled=true;onEnd=null;pause();if(rec&&rec.state!='inactive')rec.stop()}
 
